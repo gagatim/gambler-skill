@@ -335,7 +335,7 @@
         <div class="face top"><span class="pip p-tl"></span><span class="pip p-c"></span><span class="pip p-br"></span></div>
         <div class="face bottom"><span class="pip p-tl"></span><span class="pip p-tr"></span><span class="pip p-bl"></span><span class="pip p-br"></span></div>
         <div class="face left"><span class="pip p-tl"></span><span class="pip p-tr"></span><span class="pip p-c"></span><span class="pip p-bl"></span><span class="pip p-br"></span></div>
-        <div class="face back"><span class="pip p-tl"></span><span class="pip p-tr"></span><span class="pip p-ml"></span><span class="pip p-mr"></span><span class="pip p-bl"></span><span class="pip p-br"></span></div>
+        <div class="face back" id="backFace"><span class="pip p-tl"></span><span class="pip p-tr"></span><span class="pip p-ml"></span><span class="pip p-mr"></span><span class="pip p-bl"></span><span class="pip p-br"></span></div>
       </div>
     </div>
     <div class="fx-layer" id="fxLayer"></div>
@@ -367,6 +367,7 @@
   var dieStage = document.getElementById("dieStage");
   var die3d = document.getElementById("die3d");
   var frontFace = document.getElementById("frontFace");
+  var backFace = document.getElementById("backFace");
   var fxLayer = document.getElementById("fxLayer");
   var rollBtn = document.getElementById("rollBtn");
   var banner = document.getElementById("banner");
@@ -398,9 +399,15 @@
   };
 
   function renderFrontFace(value) {
-    frontFace.innerHTML = PIP_LAYOUTS[value].map(function (cls) {
+    // At the rest pose the front and back faces are exactly coincident on
+    // screen (same rect, opposite depth) and the browser's paint order
+    // between them isn't reliable here, so both are kept in sync -
+    // whichever one actually ends up on top always shows the right pips.
+    var html = PIP_LAYOUTS[value].map(function (cls) {
       return '<span class="pip ' + cls + '"></span>';
     }).join("");
+    frontFace.innerHTML = html;
+    backFace.innerHTML = html;
   }
 
   var STORE_KEY = "gambler-skill-stats-v1";
