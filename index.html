@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>賭徒技能</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -329,7 +330,7 @@
   <div class="table-mat">
     <div class="die-stage" id="dieStage">
       <div class="die-3d" id="die3d">
-        <div class="face front"><span class="pip p-c"></span></div>
+        <div class="face front" id="frontFace"><span class="pip p-c"></span></div>
         <div class="face right"><span class="pip p-tl"></span><span class="pip p-br"></span></div>
         <div class="face top"><span class="pip p-tl"></span><span class="pip p-c"></span><span class="pip p-br"></span></div>
         <div class="face bottom"><span class="pip p-tl"></span><span class="pip p-tr"></span><span class="pip p-bl"></span><span class="pip p-br"></span></div>
@@ -365,6 +366,7 @@
 
   var dieStage = document.getElementById("dieStage");
   var die3d = document.getElementById("die3d");
+  var frontFace = document.getElementById("frontFace");
   var fxLayer = document.getElementById("fxLayer");
   var rollBtn = document.getElementById("rollBtn");
   var banner = document.getElementById("banner");
@@ -378,14 +380,28 @@
   var rotX = -20, rotY = 25;
   var rolling = false;
 
-  var FACE_TARGET = {
-    1: { x: 0,   y: 0   },
-    2: { x: 0,   y: -90 },
-    3: { x: -90, y: 0   },
-    4: { x: 90,  y: 0   },
-    5: { x: 0,   y: 90  },
-    6: { x: 0,   y: 180 }
+  /* CSS 3D caveat: this cube's face transforms make every face collapse to
+     zero width at a container rotation of exactly +-90deg on either axis
+     (only visible from getBoundingClientRect, not from the math alone), so
+     only the 0deg/180deg resting poses ever render a visible face. Rather
+     than fight that, the die always settles on the same safe pose and the
+     pip count actually shown is drawn dynamically to match the roll. */
+  var REST_TARGET = { x: 0, y: 180 };
+
+  var PIP_LAYOUTS = {
+    1: ["p-c"],
+    2: ["p-tl", "p-br"],
+    3: ["p-tl", "p-c", "p-br"],
+    4: ["p-tl", "p-tr", "p-bl", "p-br"],
+    5: ["p-tl", "p-tr", "p-c", "p-bl", "p-br"],
+    6: ["p-tl", "p-tr", "p-ml", "p-mr", "p-bl", "p-br"]
   };
+
+  function renderFrontFace(value) {
+    frontFace.innerHTML = PIP_LAYOUTS[value].map(function (cls) {
+      return '<span class="pip ' + cls + '"></span>';
+    }).join("");
+  }
 
   var STORE_KEY = "gambler-skill-stats-v1";
   var stats = { rolls: 0, fail: 0, neutral: 0, win: 0 };
@@ -457,7 +473,8 @@
     setBanner("idle", "骰子滾動中…", "命運正在洗牌");
 
     var value = 1 + Math.floor(Math.random() * 6);
-    var target = FACE_TARGET[value];
+    renderFrontFace(value);
+    var target = REST_TARGET;
     var spinsX = reduceMotion ? 1 : (2 + Math.floor(Math.random() * 2));
     var spinsY = reduceMotion ? 1 : (2 + Math.floor(Math.random() * 2));
 
